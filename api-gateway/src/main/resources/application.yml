@@ -1,0 +1,78 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+          
+      # ========================
+      # Cấu hình CORS (Mở cửa cho React cổng 5173)
+      # ========================
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: 
+              - "http://localhost:5173"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: 
+              - "*"
+            allowCredentials: true
+            
+      # ========================
+      # Cấu hình Routing (Chỉ đường cho các API)
+      # ========================
+      routes:
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+            
+        - id: product-service
+          uri: lb://product-service
+          predicates:
+            - Path=/api/products/**
+            
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**
+            
+        - id: inventory-service
+          uri: lb://inventory-service
+          predicates:
+            - Path=/api/inventory/**
+
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+
+  data:
+    redis:
+      # Sửa localhost thành host.docker.internal để kết nối được Redis trên máy thật
+      host: host.docker.internal
+      port: 6379
+
+eureka:
+  client:
+    service-url:
+      # Sửa localhost thành eureka-server để kết nối nội bộ trong mạng Docker
+      defaultZone: http://eureka-server:8761/eureka/
+
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: MySecretKeyForJwtAuthentication2026SecretKey123456789
