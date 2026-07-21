@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import productApi from '../api/productApi';
+import productApi from '../../api/productApi';
 
 export default function Products() {
     const [products, setProducts] = useState([]);
@@ -165,9 +165,9 @@ export default function Products() {
                             <div className="col-span-2">
                                 <label className="block text-sm font-semibold mb-1">Trạng thái</label>
                                 <select className="w-full border p-2.5 rounded-xl text-sm" value={formData.status} onChange={e => setFormData({...formData, status: e.target.value})}>
-                                    <option value="Có sẵn">Có sẵn</option>
-                                    <option value="Cho thuê">Cho thuê</option>
-                                    <option value="Bảo trì">Bảo trì</option>
+                                    <option value="Available">Available</option>
+                                    <option value="Rented">Rented</option>
+                                    <option value="Maintenance">Maintenance</option>
                                 </select>
                             </div>
                         </div>

@@ -2,8 +2,11 @@ import axiosClient from "./axiosClient";
 
 const authApi = {
   login: (credentials) => {
-    // Giả sử Backend của bạn nhận API POST tại /api/auth/login
-    return axiosClient.post('/api/auth/login', credentials); 
+    return axiosClient.post("/api/auth/login", credentials);
+  },
+
+  register: (data) => {
+    return axiosClient.post("/api/auth/register", data);
   }
 };
 

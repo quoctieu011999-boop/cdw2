@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import userApi from '../api/userApi';
-import productApi from '../api/productApi';
-import orderApi from '../api/orderApi';
+import userApi from '../../api/userApi';
+import productApi from '../../api/productApi';
+import orderApi from '../../api/orderApi';
 
 export default function Dashboard() {
     const [loading, setLoading] = useState(true);

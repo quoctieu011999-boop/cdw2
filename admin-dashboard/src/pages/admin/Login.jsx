@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";
-import authApi from '../api/authApi';
+import authApi from "../../api/authApi";
+import userApi from "../../api/userApi";
 
 export default function Login() {
     const navigate = useNavigate();
@@ -11,35 +12,38 @@ export default function Login() {
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
 
-    const handleLogin = async (e) => {
-        e.preventDefault(); // Ngăn trình duyệt tự động tải lại trang
-        setErrorMessage('');
-        setIsLoading(true);
+   const handleLogin = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
 
-        try {
-            // Gọi API đăng nhập
-            const response = await authApi.login({ username, password });
-            
-            // Trích xuất Token từ dữ liệu Backend trả về 
-            // (Cấu trúc này có thể cần chỉnh lại tùy vào file Java của bạn)
-            const token = response.token || response.data?.token || response.accessToken;
-            
-            if (token) {
-                // Lưu vé thông hành vào két sắt trình duyệt
-                localStorage.setItem('access_token', token);
-                
-                // Chuyển hướng vào trang quản lý chính
-                navigate("/dashboard"); 
-            } else {
-                setErrorMessage("Đăng nhập thành công nhưng không nhận được mã xác thực!");
-            }
-        } catch (error) {
-            console.error("Lỗi đăng nhập:", error);
-            setErrorMessage("Sai tài khoản hoặc mật khẩu. Vui lòng kiểm tra lại!");
-        } finally {
-            setIsLoading(false);
+    try {
+        // 1. Đăng nhập để lấy token và role
+        const authResponse = await authApi.login({ username, password });
+
+        localStorage.setItem("access_token", authResponse.accessToken);
+        localStorage.setItem("role", authResponse.role);
+
+        // 2. GỌI API LẤY THÔNG TIN USER TỪ USER-SERVICE
+        // Bạn cần import userApi hoặc axios để gọi tới endpoint lấy thông tin user theo username
+        const userResponse = await userApi.getByUsername(username); 
+
+        // 3. LƯU THÔNG TIN USER CÁ NHÂN VÀO LOCALSTORAGE VỚI KEY 'user'
+        // Đây chính là cái mà trang Home.jsx đang cần để hiển thị tên
+        localStorage.setItem("user", JSON.stringify(userResponse));
+
+        // 4. Điều hướng
+        if (authResponse.role === "ROLE_ADMIN") {
+            navigate("/admin/dashboard");
+        } else {
+            navigate("/");
         }
-    };
+
+    } catch (error) {
+        setErrorMessage("Sai tài khoản hoặc mật khẩu!");
+    } finally {
+        setIsLoading(false);
+    }
+};
 
     return (
         <div className="min-h-screen bg-slate-50 flex justify-center items-center p-4 font-sans relative">
@@ -63,21 +67,21 @@ export default function Login() {
                     </div>
                 )}
 
-                {/* Thay div bằng form để hỗ trợ nhấn phím Enter */}
+                {/* Form hỗ trợ nhấn phím Enter */}
                 <form onSubmit={handleLogin} className="space-y-5">
                     <div>
-    <label className="block text-sm font-semibold text-slate-700 mb-2">
-        Username
-    </label>
-    <input
-        type="text" 
-        required
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-        className="w-full bg-slate-50 border border-slate-200 text-slate-900 px-4 py-3 rounded-xl outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all"
-        placeholder="Nhập tài khoản: admin"
-    />
-</div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">
+                            Username
+                        </label>
+                        <input
+                            type="text" 
+                            required
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-200 text-slate-900 px-4 py-3 rounded-xl outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all"
+                            placeholder="Nhập tài khoản: admin"
+                        />
+                    </div>
 
                     <div>
                         <label className="block text-sm font-semibold text-slate-700 mb-2">

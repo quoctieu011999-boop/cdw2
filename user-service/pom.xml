@@ -44,6 +44,11 @@
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
         </dependency>
 
+        <dependency>
+    <groupId>org.springframework.cloud</groupId>
+    <artifactId>spring-cloud-starter-openfeign</artifactId>
+    </dependency>
+
         <!-- Thư viện Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

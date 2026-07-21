@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import orderApi from '../api/orderApi'; 
+import orderApi from '../../api/orderApi'; 
 
 export default function Orders() {
     const [orders, setOrders] = useState([]);
-    const [filteredOrders, setFilteredOrders] = useState([]); // State lưu danh sách đã lọc
+    const [filteredOrders, setFilteredOrders] = useState([]); 
     const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState(''); // State lưu từ khóa tìm kiếm
+    const [searchTerm, setSearchTerm] = useState(''); 
 
     // State quản lý Modal
     const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -15,7 +15,7 @@ export default function Orders() {
     // State cho Form tạo đơn hàng mới
     const [formData, setFormData] = useState({
         userId: '',
-        items: [{ productId: '', quantity: 1 }] // Khởi tạo sẵn 1 dòng sản phẩm trống
+        items: [{ productId: '', quantity: 1 }] 
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -28,7 +28,7 @@ export default function Orders() {
             // Đảo ngược mảng để đơn mới nhất lên đầu
             const reversedData = Array.isArray(data) ? data.reverse() : [];
             setOrders(reversedData);
-            setFilteredOrders(reversedData); // Cập nhật luôn cho danh sách lọc ban đầu
+            setFilteredOrders(reversedData); 
         } catch (error) {
             console.error("Lỗi khi tải đơn hàng:", error);
         } finally {
@@ -113,6 +113,15 @@ export default function Orders() {
         setIsDetailOpen(true);
     };
 
+    // 5. Hàm Helper Format Ngày tháng
+    const formatDate = (dateInput) => {
+        if (!dateInput) return "Chưa cập nhật";
+        if (Array.isArray(dateInput)) {
+            return `${dateInput[0]}-${dateInput[1].toString().padStart(2, '0')}-${dateInput[2].toString().padStart(2, '0')} ${dateInput[3].toString().padStart(2, '0')}:${dateInput[4].toString().padStart(2, '0')}`;
+        }
+        return new Date(dateInput).toLocaleString('vi-VN');
+    };
+
     return (
         <div className="space-y-6 animate-fade-in p-6 bg-slate-50 min-h-screen">
             {/* Header & Actions */}
@@ -163,12 +172,7 @@ export default function Orders() {
                                         <td className="p-5 font-medium">User #{order.userId}</td>
                                         <td className="p-5 font-semibold text-blue-600">{(order.totalAmount || 0).toLocaleString()}đ</td>
                                         <td className="p-5 text-slate-500">
-                                            {/* Parse ngày giờ tùy theo định dạng backend trả về */}
-                                            {order.createdAt ? new Date(
-                                                Array.isArray(order.createdAt) 
-                                                ? `${order.createdAt[0]}-${order.createdAt[1]}-${order.createdAt[2]}T${order.createdAt[3]}:${order.createdAt[4]}`
-                                                : order.createdAt
-                                            ).toLocaleString('vi-VN') : 'N/A'}
+                                            {formatDate(order.createdAt)}
                                         </td>
                                         <td className="p-5">
                                             <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
@@ -286,53 +290,115 @@ export default function Orders() {
                 </div>
             )}
 
-            {/* MODAL: CHI TIẾT ĐƠN HÀNG */}
+            {/* Modal Chi tiết */}
             {isDetailOpen && selectedOrder && (
-                <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <div className="bg-white p-6 rounded-2xl w-full max-w-2xl shadow-xl max-h-[90vh] flex flex-col">
-                        <div className="flex justify-between items-center mb-5 pb-4 border-b border-slate-100">
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl">
+                        {/* Header */}
+                        <div className="flex justify-between items-center px-6 py-5 border-b">
                             <div>
-                                <h2 className="font-bold text-xl text-slate-800">Chi tiết đơn #ORD-{selectedOrder.id}</h2>
-                                <p className="text-sm text-slate-500 mt-1">Khách hàng ID: {selectedOrder.userId}</p>
+                                <h2 className="text-2xl font-bold text-slate-800">
+                                    Chi tiết đơn hàng
+                                </h2>
+                                <p className="text-slate-500 mt-1">
+                                    ORD-{selectedOrder.id}
+                                </p>
                             </div>
-                            <button onClick={() => setIsDetailOpen(false)} className="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+                            <button
+                                onClick={() => setIsDetailOpen(false)}
+                                className="text-2xl text-slate-400 hover:text-red-500"
+                            >
+                                ×
+                            </button>
                         </div>
-                        
-                        <div className="overflow-y-auto flex-1">
-                            <h3 className="text-sm font-semibold text-slate-700 mb-3">Danh sách sản phẩm mua ({selectedOrder.orderItems?.length || 0})</h3>
-                            {selectedOrder.orderItems && selectedOrder.orderItems.length > 0 ? (
-                                <table className="w-full text-left border-collapse border border-slate-100 rounded-lg overflow-hidden">
-                                    <thead className="bg-slate-50 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
+
+                        {/* Body */}
+                        <div className="p-6">
+                            {/* Thông tin đơn */}
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mb-8">
+                                <div>
+                                    <p className="text-xs uppercase text-slate-500">Mã đơn</p>
+                                    <p className="font-semibold">ORD-{selectedOrder.id}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs uppercase text-slate-500">Khách hàng</p>
+                                    <p className="font-semibold">ID: {selectedOrder.userId}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs uppercase text-slate-500">Trạng thái</p>
+                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                        selectedOrder.status === "COMPLETED"
+                                            ? "bg-green-100 text-green-700"
+                                            : selectedOrder.status === "PENDING"
+                                            ? "bg-yellow-100 text-yellow-700"
+                                            : "bg-red-100 text-red-700"
+                                    }`}>
+                                        {selectedOrder.status}
+                                    </span>
+                                </div>
+                                <div>
+                                    <p className="text-xs uppercase text-slate-500">Ngày tạo</p>
+                                    <p className="font-semibold">{formatDate(selectedOrder.createdAt)}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs uppercase text-slate-500">Ngày cập nhật</p>
+                                    <p className="font-semibold">{formatDate(selectedOrder.updatedAt)}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs uppercase text-slate-500">Tổng tiền</p>
+                                    <p className="font-bold text-blue-600">
+                                        {Number(selectedOrder.totalAmount || 0).toLocaleString("vi-VN")}đ
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Danh sách sản phẩm */}
+                            <div className="border rounded-xl overflow-hidden">
+                                <table className="w-full">
+                                    <thead className="bg-slate-100">
                                         <tr>
-                                            <th className="p-3 border-b border-slate-100">ID Sản phẩm</th>
-                                            <th className="p-3 border-b border-slate-100 text-center">Số lượng</th>
-                                            <th className="p-3 border-b border-slate-100 text-right">Đơn giá lưu lúc mua</th>
-                                            <th className="p-3 border-b border-slate-100 text-right">Thành tiền</th>
+                                            <th className="text-left px-4 py-3">STT</th>
+                                            <th className="text-left px-4 py-3">ID Sản phẩm</th>
+                                            <th className="text-center px-4 py-3">Số lượng</th>
+                                            <th className="text-right px-4 py-3">Đơn giá</th>
+                                            <th className="text-right px-4 py-3">Thành tiền</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100 text-sm">
-                                        {selectedOrder.orderItems.map(item => (
-                                            <tr key={item.id}>
-                                                <td className="p-3 font-medium text-slate-800">#{item.productId}</td>
-                                                <td className="p-3 text-center">{item.quantity}</td>
-                                                <td className="p-3 text-right">{(item.price || 0).toLocaleString()}đ</td>
-                                                <td className="p-3 text-right font-semibold text-blue-600">
-                                                    {((item.price || 0) * (item.quantity || 1)).toLocaleString()}đ
+                                    <tbody>
+                                        {selectedOrder.items?.map((item, index) => (
+                                            <tr key={index} className="border-t">
+                                                <td className="px-4 py-3">{index + 1}</td>
+                                                <td className="px-4 py-3">#{item.productId}</td>
+                                                <td className="text-center px-4 py-3">{item.quantity}</td>
+                                                <td className="text-right px-4 py-3">
+                                                    {Number(item.price).toLocaleString("vi-VN")}đ
+                                                </td>
+                                                <td className="text-right px-4 py-3 font-semibold text-blue-600">
+                                                    {(item.quantity * item.price).toLocaleString("vi-VN")}đ
                                                 </td>
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
-                            ) : (
-                                <div className="text-center p-6 bg-slate-50 rounded-xl text-slate-500 text-sm">
-                                    Không có dữ liệu chi tiết sản phẩm cho đơn này.
-                                </div>
-                            )}
-                        </div>
+                            </div>
 
-                        <div className="flex justify-between items-center mt-6 pt-4 border-t border-slate-100">
-                            <span className="font-medium text-slate-500">Tổng cộng:</span>
-                            <span className="text-xl font-bold text-blue-600">{(selectedOrder.totalAmount || 0).toLocaleString()}đ</span>
+                            {/* Tổng tiền */}
+                            <div className="bg-slate-50 rounded-xl p-5 mt-6">
+                                <div className="flex justify-between mb-2">
+                                    <span>Tạm tính</span>
+                                    <span>{Number(selectedOrder.totalAmount || 0).toLocaleString("vi-VN")}đ</span>
+                                </div>
+                                <div className="flex justify-between mb-2">
+                                    <span>Phí vận chuyển</span>
+                                    <span>0đ</span>
+                                </div>
+                                <div className="border-t pt-3 flex justify-between">
+                                    <span className="font-bold text-lg">Tổng thanh toán</span>
+                                    <span className="text-2xl font-bold text-blue-600">
+                                        {Number(selectedOrder.totalAmount || 0).toLocaleString("vi-VN")}đ
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

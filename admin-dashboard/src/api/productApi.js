@@ -24,6 +24,10 @@ const productApi = {
         const url = `/api/products/${id}`;
         return axiosClient.put(url, data);
     },
+    getById: (id) => {
+        const url = `/api/products/${id}`;
+        return axiosClient.get(url);
+    },
 };
 
 export default productApi;

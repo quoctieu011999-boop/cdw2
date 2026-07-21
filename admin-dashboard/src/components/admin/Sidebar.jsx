@@ -4,13 +4,14 @@ import { LayoutDashboard, Users, Car, ShoppingCart, Warehouse, Settings } from "
 export default function Sidebar() {
     const location = useLocation();
 
-    const menuItems = [
-        { path: "/dashboard", label: "Dashboard", icon: <LayoutDashboard size={20} /> },
-        { path: "/users", label: "Users", icon: <Users size={20} /> },
-        { path: "/products", label: "Products", icon: <Car size={20} /> },
-        { path: "/orders", label: "Orders", icon: <ShoppingCart size={20} /> },
-        { path: "/inventory", label: "Inventory", icon: <Warehouse size={20} /> },
-    ];
+   
+const menuItems = [
+    { path: "/admin/dashboard", label: "Dashboard", icon: <LayoutDashboard size={20} /> },
+    { path: "/admin/users", label: "Users", icon: <Users size={20} /> },
+    { path: "/admin/products", label: "Products", icon: <Car size={20} /> },
+    { path: "/admin/orders", label: "Orders", icon: <ShoppingCart size={20} /> },
+    { path: "/admin/inventory", label: "Inventory", icon: <Warehouse size={20} /> },
+];
 
     return (
         <div className="w-72 bg-white border-r border-slate-200/60 flex flex-col h-screen sticky top-0">

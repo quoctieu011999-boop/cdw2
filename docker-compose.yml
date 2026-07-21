@@ -10,7 +10,7 @@ services:
     networks:
       - erp-network
 
-  # 2. Cổng giao tiếp - API Gateway
+  # 2. API Gateway
   api-gateway:
     build: ./api-gateway
     container_name: api-gateway
@@ -23,7 +23,7 @@ services:
     networks:
       - erp-network
 
-  # 3. Các Service chức năng
+  # 3. Các Service
   auth-service:
     build: ./auth-service
     container_name: auth-service
@@ -67,6 +67,8 @@ services:
       - "8085:8085"
     depends_on:
       - eureka-server
+      - rabbitmq
+      - mongodb
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
     networks:
@@ -84,7 +86,28 @@ services:
     networks:
       - erp-network
 
-  # 4. Giao diện Frontend React
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - erp-network
+
+  # MongoDB
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    hostname: mongodb
+    ports:
+      - "27017:27017"
+    networks:
+      - erp-network
+
+  # React
   admin-dashboard:
     build: ./admin-dashboard
     container_name: admin-dashboard
@@ -93,7 +116,6 @@ services:
     networks:
       - erp-network
 
-# Tạo một mạng LAN ảo cho các container gọi nhau
 networks:
   erp-network:
     driver: bridge

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import userApi from '../api/userApi';
+import userApi from '../../api/userApi';
 
 export default function Users() {
     const [users, setUsers] = useState([]);

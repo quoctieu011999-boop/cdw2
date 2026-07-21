@@ -1,6 +1,11 @@
 package com.example.user_service.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "users")
@@ -11,6 +16,7 @@ public class User {
     private Long id;
 
     private String name;
+    private String username;
 
     @Column(unique = true)
     private String email;
@@ -61,4 +67,11 @@ public class User {
 
     public String getDriverLicense() { return driverLicense; }
     public void setDriverLicense(String driverLicense) { this.driverLicense = driverLicense; }
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
 }

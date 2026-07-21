@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import inventoryApi from '../api/inventoryApi';
+import inventoryApi from '../../api/inventoryApi';
 
 export default function Inventory() {
     const [inventoryList, setInventoryList] = useState([]);

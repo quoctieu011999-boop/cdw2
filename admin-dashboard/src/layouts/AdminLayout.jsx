@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
-import Sidebar from "../components/Sidebar";
-import Navbar from "../components/Navbar";
+// CẬP NHẬT: Thêm "/admin" vào đường dẫn để tìm đúng file
+import Sidebar from "../components/admin/Sidebar";
+import Navbar from "../components/admin/Navbar";
 
 export default function AdminLayout() {
     return (
